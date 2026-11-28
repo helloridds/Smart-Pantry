@@ -1,0 +1,617 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartPantry - Grocery Tracker</title>
+
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <header class="topbar">
+
+        <div class="topbar-inner">
+
+            <button class="brand" data-view="dashboard">
+                <i class="fa-solid fa-basket-shopping"></i> Smart<strong>Pantry</strong>
+            </button>
+
+            <nav class="nav" id="nav">
+
+                <button class="nav-btn active" data-view="dashboard">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </button>
+
+                <button class="nav-btn" data-view="pantry">
+                    <i class="fa-solid fa-box-open"></i> My Pantry
+                    <span class="nav-badge" id="navBadge" hidden>0</span>
+                </button>
+
+                <button class="nav-btn" data-view="shopping">
+                    <i class="fa-solid fa-cart-shopping"></i> Shopping List
+                </button>
+
+                <button class="nav-btn" data-view="spending">
+                    <i class="fa-solid fa-wallet"></i> Spending
+                </button>
+
+                <button class="nav-btn" data-view="waste">
+                    <i class="fa-solid fa-trash-can"></i> Food Waste
+                </button>
+
+                <button class="nav-btn" data-view="recipes">
+                    <i class="fa-solid fa-utensils"></i> Recipes
+                </button>
+
+            </nav>
+
+            <button class="btn btn-light" id="notifyBtn">
+                <i class="fa-solid fa-bell"></i> Enable Alerts
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- Main Content -->
+    <main class="container">
+
+
+        <!-- Dashboard Section -->
+        <section class="view active" id="view-dashboard">
+
+            <div class="page-head">
+
+                <div>
+                    <h1>Welcome Back!</h1>
+                    <p class="muted">
+                        Manage your kitchen and grocery items easily.
+                    </p>
+                </div>
+
+                <button class="btn btn-primary" data-open-add>
+                    <i class="fa-solid fa-plus"></i> Add Item
+                </button>
+
+            </div>
+
+            <div id="demoBar"></div>
+
+            <div id="alertBanner"></div>
+
+            <!-- Dashboard Statistics -->
+            <div class="stats" id="stats"></div>
+
+
+            <!-- Dashboard Cards -->
+            <div class="grid-2">
+
+                <div class="card">
+
+                    <div class="card-head">
+                        <h2>
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            Needs Attention
+                        </h2>
+
+                        <button class="link-btn" data-view="pantry">
+                            View Pantry
+                        </button>
+                    </div>
+
+                    <div id="attentionList"></div>
+
+                </div>
+
+
+                <div class="card">
+
+                    <div class="card-head">
+                        <h2>
+                            <i class="fa-solid fa-utensils"></i>
+                            Recipe Suggestions
+                        </h2>
+
+                        <button class="link-btn" data-view="recipes">
+                            View Recipes
+                        </button>
+                    </div>
+
+                    <div id="dashRecipes"></div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Budget Section -->
+            <div class="card">
+
+                <div class="card-head">
+                    <h2>
+                        <i class="fa-solid fa-wallet"></i>
+                        Monthly Grocery Budget
+                    </h2>
+
+                    <button class="link-btn" data-view="spending">
+                        View Details
+                    </button>
+                </div>
+
+                <div id="dashBudget"></div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- My Pantry Section -->
+        <section class="view" id="view-pantry">
+
+            <div class="page-head">
+
+                <div>
+                    <h1>My Pantry</h1>
+
+                    <p class="muted">
+                        Manage all your grocery items in one place.
+                    </p>
+                </div>
+
+                <button class="btn btn-primary" data-open-add>
+                    <i class="fa-solid fa-plus"></i> Add Item
+                </button>
+
+            </div>
+
+
+            <!-- Search and Filter -->
+            <div class="toolbar">
+
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Search items..."
+                >
+
+                <select id="categoryFilter"></select>
+
+                <select id="sortSelect">
+
+                    <option value="expiry">
+                        Sort by Expiry Date
+                    </option>
+
+                    <option value="name">
+                        Sort by Name
+                    </option>
+
+                    <option value="added">
+                        Recently Added
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- Grocery Items -->
+            <div class="item-grid" id="pantryGrid"></div>
+
+        </section>
+
+
+
+        <!-- Shopping List Section -->
+        <section class="view" id="view-shopping">
+
+            <div class="page-head">
+
+                <div>
+                    <h1>Shopping List</h1>
+
+                    <p class="muted">
+                        Add items that you need to buy.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="grid-2">
+
+                <!-- Add Shopping Item -->
+                <div class="card">
+
+                    <h2><i class="fa-solid fa-cart-plus"></i> Add New Item</h2>
+
+                    <form id="shopForm" class="inline-form">
+
+                        <input
+                            type="text"
+                            id="shopName"
+                            placeholder="Enter item name"
+                            required
+                        >
+
+                        <input
+                            type="number"
+                            id="shopQty"
+                            value="1"
+                            min="1"
+                        >
+
+                        <button class="btn btn-primary" type="submit">
+                            Add
+                        </button>
+
+                    </form>
+
+
+                    <button class="btn btn-outline full" id="generateBtn">
+                        Generate List From Pantry
+                    </button>
+
+                    <p class="muted small">
+                        Add items that are running low or expired.
+                    </p>
+
+                </div>
+
+
+                <!-- Shopping Items -->
+                <div class="card">
+
+                    <div class="card-head">
+
+                        <h2>
+                            Your List
+                            <span class="count-pill" id="shopCount">0</span>
+                        </h2>
+
+                        <button class="link-btn" id="clearBought">
+                            Clear Bought
+                        </button>
+
+                    </div>
+
+                    <ul class="shop-list" id="shopList"></ul>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- Spending Section -->
+        <section class="view" id="view-spending">
+
+            <div class="page-head">
+
+                <div>
+                    <h1>Grocery Spending</h1>
+
+                    <p class="muted">
+                        Track your monthly grocery expenses.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="stats" id="spendStats"></div>
+
+
+            <div class="grid-2">
+
+                <!-- Spending Chart -->
+                <div class="card">
+
+                    <h2><i class="fa-solid fa-chart-column"></i> Last 6 Months</h2>
+
+                    <div class="chart" id="spendChart"></div>
+
+                </div>
+
+
+                <!-- Add Expense -->
+                <div class="card">
+
+                    <h2><i class="fa-solid fa-money-bill-wave"></i> Add Expense</h2>
+
+                    <form id="expenseForm" class="stack-form">
+
+                        <label>
+                            Description
+
+                            <input
+                                type="text"
+                                id="expName"
+                                placeholder="Weekly vegetables"
+                                required
+                            >
+                        </label>
+
+
+                        <div class="row-2">
+
+                            <label>
+                                Amount (₹)
+
+                                <input
+                                    type="number"
+                                    id="expAmount"
+                                    min="1"
+                                    step="0.01"
+                                    required
+                                >
+                            </label>
+
+                            <label>
+                                Date
+
+                                <input
+                                    type="date"
+                                    id="expDate"
+                                    required
+                                >
+                            </label>
+
+                        </div>
+
+
+                        <button class="btn btn-primary" type="submit">
+                            Add Expense
+                        </button>
+
+                    </form>
+
+
+                    <hr>
+
+                    <label class="budget-field">
+                        Monthly Budget (₹)
+
+                        <input
+                            type="number"
+                            id="budgetInput"
+                            min="0"
+                            step="100"
+                        >
+                    </label>
+
+                </div>
+
+            </div>
+
+
+            <!-- Purchase History -->
+            <div class="card">
+
+                <h2>This Month's Purchases</h2>
+
+                <ul class="log-list" id="spendList"></ul>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- Food Waste Section -->
+        <section class="view" id="view-waste">
+
+            <div class="page-head">
+
+                <div>
+                    <h1>Food Waste Tracker</h1>
+
+                    <p class="muted">
+                        Track wasted food and its cost.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="stats" id="wasteStats"></div>
+
+
+            <div class="card">
+
+                <div class="card-head">
+
+                    <h2><i class="fa-solid fa-recycle"></i> Waste History</h2>
+
+                    <button class="link-btn" id="clearWaste">
+                        Clear History
+                    </button>
+
+                </div>
+
+                <ul class="log-list" id="wasteList"></ul>
+
+            </div>
+
+
+            <!-- Tips -->
+            <div class="card tips">
+
+                <h2><i class="fa-solid fa-lightbulb"></i> Tips to Reduce Food Waste</h2>
+
+                <ul>
+                    <li>Use older grocery items first.</li>
+
+                    <li>Check expiry dates regularly.</li>
+
+                    <li>Plan meals before buying groceries.</li>
+
+                    <li>Buy only the quantity you need.</li>
+                </ul>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- Recipes Section -->
+        <section class="view" id="view-recipes">
+
+            <div class="page-head">
+
+                <div>
+                    <h1>Recipe Suggestions</h1>
+
+                    <p class="muted">
+                        Find recipes using your available ingredients.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="recipe-grid" id="recipeGrid"></div>
+
+        </section>
+
+
+    </main>
+
+
+
+    <!-- Footer -->
+    <footer class="footer">
+
+        <p>SmartPantry - Your Smart Grocery Manager</p>
+
+        <p>© 2026 SmartPantry. All Rights Reserved.</p>
+
+    </footer>
+
+
+
+    <!-- Add Item Popup -->
+    <dialog id="itemDialog">
+
+        <form id="itemForm" class="stack-form">
+
+            <div class="card-head">
+
+                <h2 id="dialogTitle"><i class="fa-solid fa-box"></i> Add New Item</h2>
+
+                <button type="button" class="icon-btn" id="dialogClose">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+            </div>
+
+
+            <label>
+                Item Name
+
+                <input
+                    type="text"
+                    id="fName"
+                    placeholder="Enter item name"
+                    required
+                >
+            </label>
+
+
+            <div class="row-2">
+
+                <label>
+                    Category
+
+                    <select id="fCategory"></select>
+                </label>
+
+                <label>
+                    Expiry Date
+
+                    <input type="date" id="fExpiry">
+                </label>
+
+            </div>
+
+
+            <div class="row-3">
+
+                <label>
+                    Quantity
+
+                    <input
+                        type="number"
+                        id="fQty"
+                        min="0.1"
+                        step="0.1"
+                        value="1"
+                        required
+                    >
+                </label>
+
+                <label>
+                    Unit
+
+                    <select id="fUnit"></select>
+                </label>
+
+                <label>
+                    Price Per Unit (₹)
+
+                    <input
+                        type="number"
+                        id="fPrice"
+                        min="0"
+                        step="0.01"
+                        value="0"
+                    >
+                </label>
+
+            </div>
+
+
+            <div class="dialog-actions">
+
+                <button
+                    type="button"
+                    class="btn btn-outline"
+                    id="dialogCancel"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                    id="dialogSave"
+                >
+                    Save Item
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- Notification Messages -->
+    <div class="toasts" id="toasts"></div>
+
+
+    <!-- JavaScript -->
+    <script src="index.js"></script>
+
+</body>
+</html>
